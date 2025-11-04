@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Editor - Task Loop{% endblock %}
+
+{% block extra_style %}
+.editor-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+.editor-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.editor-header h2 {
+    font-size: 1.5rem;
+}
+
+.user-presence {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.user-presence-list {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.editor-body {
+    padding: 2rem;
+}
+
+#document-editor {
+    width: 100%;
+    min-height: 400px;
+    padding: 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    line-height: 1.6;
+    resize: vertical;
+    transition: border-color 0.3s;
+}
+
+#document-editor:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+#document-editor.conflict {
+    background-color: #fff3cd;
+    border-color: #ffc107;
+}
+
+.editor-footer {
+    padding: 1rem 2rem;
+    background: #f8f9fa;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #28a745;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.conflict-notification {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    border-radius: 8px;
+    padding: 1rem;
+    max-width: 300px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    animation: slideIn 0.3s ease-out;
+    z-index: 1000;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.conflict-notification h4 {
+    color: #856404;
+    margin-bottom: 0.5rem;
+}
+
+.conflict-notification p {
+    color: #856404;
+    font-size: 0.9rem;
+}
+{% endblock %}
+
+{% block content %}
+<div class="editor-container">
+    <div class="editor-header">
+        <h2>📝 Collaborative Editor</h2>
+        <div class="user-presence">
+            <div>👥 Online Users: <span id="user-count">1</span></div>
+            <div class="user-presence-list" id="user-list">{{ username }}</div>
+        </div>
+    </div>
+    
+    <div class="editor-body">
+        <textarea id="document-editor">{{ content }}</textarea>
+    </div>
+    
+    <div class="editor-footer">
+        <div class="status-indicator">
+            <span class="status-dot"></span>
+            <span id="status-text">Connected</span>
+        </div>
+        <div id="last-edit">Last edit by: <strong>{{ username }}</strong></div>
+    </div>
+</div>
+
+<div id="conflict-container"></div>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+    const socket = io();
+    const editor = document.getElementById('document-editor');
+    const userCount = document.getElementById('user-count');
+    const userList = document.getElementById('user-list');
+    const statusText = document.getElementById('status-text');
+    const lastEdit = document.getElementById('last-edit');
+    const conflictContainer = document.getElementById('conflict-container');
+    
+    let debounceTimer = null;
+    let isUpdating = false;
+    
+    // Calculate line index from cursor position
+    function getLineIndex() {
+        const text = editor.value.substring(0, editor.selectionStart);
+        return text.split('\n').length - 1;
+    }
+    
+    // Debounced edit handler (400ms)
+    editor.addEventListener('input', function() {
+        if (isUpdating) return;
+        
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            const content = editor.value;
+            const lineIndex = getLineIndex();
+            
+            socket.emit('document_edit', {
+                content: content,
+                line_index: lineIndex
+            });
+            
+            statusText.textContent = 'Saving...';
+        }, 400);
+    });
+    
+    // Socket event handlers
+    socket.on('connect', function() {
+        statusText.textContent = 'Connected';
+        console.log('✅ Connected to server');
+    });
+    
+    socket.on('disconnect', function() {
+        statusText.textContent = 'Disconnected';
+        console.log('❌ Disconnected from server');
+    });
+    
+    socket.on('user_presence', function(data) {
+        userCount.textContent = data.count;
+        userList.textContent = data.users.join(', ');
+        console.log('👥 Active users:', data.users);
+    });
+    
+    socket.on('document_update', function(data) {
+        if (data.username !== '{{ username }}') {
+            // Update from another user
+            isUpdating = true;
+            const cursorPos = editor.selectionStart;
+            editor.value = data.content;
+            editor.setSelectionRange(cursorPos, cursorPos);
+            isUpdating = false;
+            
+            lastEdit.innerHTML = `Last edit by: <strong>${data.username}</strong>`;
+            console.log(`📝 Document updated by ${data.username}`);
+        }
+        statusText.textContent = 'Saved';
+    });
+    
+    socket.on('conflict_detected', function(data) {
+        console.warn('⚠️ Conflict detected!');
+        console.warn(`Line ${data.line_index} was edited by multiple users:`);
+        data.conflicts.forEach(conflict => {
+            console.warn(`  - ${conflict.username} edited ${conflict.time_ago}s ago`);
+        });
+        
+        // Visual feedback: flash yellow background
+        editor.classList.add('conflict');
+        setTimeout(() => {
+            editor.classList.remove('conflict');
+        }, 2000);
+        
+        // Show conflict notification
+        const notification = document.createElement('div');
+        notification.className = 'conflict-notification';
+        notification.innerHTML = `
+            <h4>⚠️ Conflict Detected</h4>
+            <p>Line ${data.line_index} was edited by ${data.conflicts[0].username} and ${data.current_user} simultaneously.</p>
+        `;
+        conflictContainer.appendChild(notification);
+        
+        // Remove notification after 5 seconds
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    });
+</script>
+{% endblock %}
