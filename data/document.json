@@ -1,0 +1,17 @@
+{
+  "document": {
+    "content": "",
+    "history": [],
+    "last_version": 0
+  },
+  "users": {
+    "smith": {
+      "password_hash": "pbkdf2:sha256:600000$jNUvlZyIfbhiicVI$9bdf48735cf09cc0fdedc3666d9da0c69788056bb420d8d1a8af1bb52d52c5ab",
+      "created_at": "2025-11-04T08:51:58.673980+00:00"
+    },
+    "jack": {
+      "password_hash": "pbkdf2:sha256:600000$htIjjfhKcz1IQUvg$84bf25f9b23aa1f674b6c815ea878e24683cc984976633a062d61d7117b9c20a",
+      "created_at": "2025-11-04T08:52:53.497554+00:00"
+    }
+  }
+}

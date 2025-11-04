@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="editor-layout">
+  <section class="document-panel">
+    <div class="panel-header">
+      <h2>Collaborative Document</h2>
+      <div class="presence" id="presence-indicator">
+        <span id="presence-count">0</span> online
+        <small id="presence-users"></small>
+      </div>
+    </div>
+    <div class="conflict-banner" id="conflict-banner" hidden>Conflict detected on line <span id="conflict-line"></span>!</div>
+    <textarea id="document-editor" spellcheck="false" placeholder="Start typing..."></textarea>
+  </section>
+
+  <aside class="history-panel">
+    <h3>Recent Versions</h3>
+    <ol id="history-list"></ol>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.TASK_LOOP_USERNAME = {{ username|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}
