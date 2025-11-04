@@ -1,0 +1,26 @@
+{
+  "content": "Hello",
+  "history": [
+    {
+      "version": 1,
+      "username": "anonymous",
+      "timestamp": "2025-11-04T08:54:59.185134+00:00",
+      "summary": "--- previous\n+++ current\n@@ -0,0 +1 @@\n+Hello",
+      "line_index": 0
+    },
+    {
+      "version": 2,
+      "username": "anonymous",
+      "timestamp": "2025-11-04T08:58:49.874237+00:00",
+      "summary": "No changes",
+      "line_index": 0
+    },
+    {
+      "version": 3,
+      "username": "anonymous",
+      "timestamp": "2025-11-04T08:59:17.788488+00:00",
+      "summary": "No changes",
+      "line_index": 0
+    }
+  ]
+}
