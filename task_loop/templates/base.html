@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Loop</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/modern-css-reset/dist/reset.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="https://cdn.socket.io/4.7.2/socket.io.min.js" integrity="sha384-cjlfac0J8o5zdbeQnyfN/zXBsnGtYuy2ISfHPsxFe6oO89ak+fs6/s3sWiU9q8cB" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">Task Loop</div>
+    {% if current_user.is_authenticated %}
+    <nav>
+      <span class="presence" id="presence-indicator">Online: 1</span>
+      <span class="welcome">Hello, {{ current_user.id }}</span>
+      <a href="{{ url_for('main.logout') }}" class="button">Logout</a>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-list">
+          {% for category, message in messages %}
+            <li class="flash flash-{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

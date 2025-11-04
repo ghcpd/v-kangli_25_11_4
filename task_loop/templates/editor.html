@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="editor">
+  <textarea id="editor" spellcheck="false">{{ content }}</textarea>
+  <aside class="sidebar">
+    <h2>Version history</h2>
+    <ul id="history-list">
+      {% for entry in history|reverse %}
+      <li><strong>{{ entry.username }}</strong> &mdash; {{ entry.timestamp }}<br>{{ entry.summary }}</li>
+      {% endfor %}
+    </ul>
+  </aside>
+</section>
+<div id="conflict-banner" class="hidden">Conflict detected on line <span id="conflict-line"></span></div>
+<script>
+  window.__TASK_LOOP__ = {
+    username: {{ username|tojson }},
+    historyEndpoint: {{ url_for('main.history_api')|tojson }}
+  };
+</script>
+<script defer src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}

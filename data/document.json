@@ -1,0 +1,15 @@
+{
+  "document": {
+    "content": "",
+    "updated_at": ""
+  },
+  "history": [],
+  "users": {
+    "smith": {
+      "password_hash": "scrypt:32768:8:1$LEHp8bDs3DKToEYM$a95d68cf27a401a3c51849144b521731536a2288bbb040e1c10bcdd8735d2687476431c061b967645fe9312d083c4e7c8b0a985cf2f6e47f64290637e05e66ae"
+    },
+    "jack": {
+      "password_hash": "scrypt:32768:8:1$EGkXcMtQuxCO7TjX$5ee2776896398f3339dad887a87ca405e9fd051c601ac67a37e377968704e3238ecbdd27e918bdbb9db16cc6e211801d6f10a927065e1544257852abc23a2c7a"
+    }
+  }
+}
