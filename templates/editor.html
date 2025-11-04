@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Task Loop - Editor</title>
+  <style>
+    body { font-family: Arial; margin: 0; display: flex; height: 100vh; }
+    #left { flex: 2; display:flex; flex-direction:column; }
+    #right { flex: 1; border-left: 1px solid #ccc; padding: .5rem; overflow:auto; }
+    textarea { flex:1; width:100%; resize:none; font-family: monospace; padding:.5rem; }
+    .conflict { background: #ffdddd; }
+    #presence { padding:.5rem; background:#f4f4f4; border-bottom:1px solid #ccc; }
+    #history { font-size: .85rem; }
+    #history div { border-bottom:1px solid #eee; padding:.25rem 0; }
+  </style>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js" integrity="sha384-UpsJ7K6JlcsoFVJHhtq/Y5cHIxHmr18bODsPwhjNzklOMGNJUgIVbawn37R1I2s9" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="left">
+    <div id="presence">Online: <span id="count">1</span> | <a href="/logout">Logout</a></div>
+    <textarea id="editor">{{ content }}</textarea>
+  </div>
+  <div id="right">
+    <h3>Version History</h3>
+    <div id="history">
+      {% for item in history %}
+        <div><strong>{{ item.user }}</strong> - {{ item.timestamp }}<br/>{{ item.summary }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <script src="/static/editor.js"></script>
+</body>
+</html>
